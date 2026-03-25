@@ -7,10 +7,12 @@ app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///hospital.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
 
-class Paciente(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    nome = db.Column(db.String(100), nullable=False)
-    prioridade = db.Column(db.String(20), nullable=False) 
-
 with app.app_context():
     db.create_all()
+
+@app.route('/')
+def index():
+    return "<h1>Teste</h1>"
+
+if __name__ == "__main__":
+    app.run(debug=True)
