@@ -2,15 +2,121 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <title>Proejto de Triagem</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste Triagem Hospitalar</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, sans-serif; 
+            background-color: #f8fafc; 
+            margin: 0; 
+            padding: 40px 20px;
+            color: #1e293b;
+        }
+
+        .card { 
+            background: #ffffff; 
+            padding: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); 
+            margin: 0 auto 30px auto;
+            max-width: 850px;
+        }
+
+        h1 { text-align: center; color: #0f172a; margin-bottom: 10px; }
+        .subtitle { text-align: center; color: #64748b; margin-bottom: 30px; font-size: 14px; }
+        
+        label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 14px; }
+        
+        input, select { 
+            width: 100%; 
+            padding: 12px; 
+            margin-bottom: 20px; 
+            border: 1px solid #e2e8f0; 
+            border-radius: 8px; 
+            font-size: 15px;
+        }
+
+        button { 
+            width: 100%; 
+            padding: 14px; 
+            background-color: #2563eb; 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            font-size: 16px; 
+            font-weight: bold; 
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover { background-color: #1d4ed8; }
+
+        table { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
+        th { color: #64748b; font-size: 13px; text-transform: uppercase; padding: 10px; text-align: left; }
+        td { padding: 15px; background: #fff; border-top: 1px solid #f1f5f9; border-bottom: 1px solid #f1f5f9; }
+
+        tr td:first-child { border-left: 1px solid #f1f5f9; border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
+        tr td:last-child { border-right: 1px solid #f1f5f9; border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
+
+        /* Cores do Protocolo */
+        .bg-vermelho td { background-color: #fee2e2 !important; color: #991b1b; border-left: 8px solid #ef4444 !important; }
+        .bg-laranja td  { background-color: #ffedd5 !important; color: #9a3412; border-left: 8px solid #f97316 !important; }
+        .bg-amarelo td  { background-color: #fef9c3 !important; color: #854d0e; border-left: 8px solid #eab308 !important; }
+        .bg-verde td    { background-color: #dcfce7 !important; color: #166534; border-left: 8px solid #22c55e !important; }
+        .bg-azul td     { background-color: #dbeafe !important; color: #1e40af; border-left: 8px solid #3b82f6 !important; }
+    </style>
 </head>
 <body>
-    <div>
-        <div>
-            <h1>Teste</h1>
-            <p>Teste</p>
-        </div>
+
+    <div class="card">
+        <h1>🏥 Sistema de Triagem</h1>
+        <p class="subtitle">Projeto Integrador - Protocolo de Manchester & Min-Heap</p>
+        
+        <form action="/adicionar" method="POST">
+            <label>Nome do Paciente</label>
+            <input type="text" name="nome" placeholder="Ex: Arthur Felini" required>
+            
+            <label>Classificação de Risco</label>
+            <select name="prioridade" required>
+                <option value="" disabled selected>Selecione a urgência...</option>
+                <option value="1">🔴 Vermelho (Emergência)</option>
+                <option value="2">🟠 Laranja (Muito Urgente)</option>
+                <option value="3">🟡 Amarelo (Urgente)</option>
+                <option value="4">🟢 Verde (Pouco Urgente)</option>
+                <option value="5">🔵 Azul (Não Urgente)</option>
+            </select>
+            
+            <button type="submit">Cadastrar na Fila</button>
+        </form>
     </div>
+
+    <div class="card">
+        <h2>📋 Lista de Atendimento</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Paciente</th>
+                    <th>Risco</th>
+                    <th>Horário</th>
+                    <th>Ação</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="bg-vermelho">
+                    <td>Arthur Felini</td>
+                    <td>Emergência</td>
+                    <td>19:45</td>
+                    <td><button style="width: auto; padding: 5px 15px; background: #475569;">Atender</button></td>
+                </tr>
+                <tr class="bg-amarelo">
+                    <td>Felipe Néspolo</td>
+                    <td>Urgente</td>
+                    <td>20:05</td>
+                    <td><button style="width: auto; padding: 5px 15px; background: #475569;">Atender</button></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
 </body>
 </html>
