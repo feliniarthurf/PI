@@ -2,15 +2,193 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <title>Proejto de Triagem</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste Triagem Hospitalar</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, sans-serif; 
+            background-color: #f8fafc; 
+            margin: 0; 
+            padding: 40px 20px;
+            color: #1e293b;
+        }
+        .card { 
+            background: #ffffff; 
+            padding: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); 
+            margin: 0 auto 30px auto;
+            max-width: 850px;
+        }
+        h1 { text-align: center; color: #0f172a; margin-bottom: 10px; }
+        .subtitle { text-align: center; color: #64748b; margin-bottom: 30px; font-size: 14px; }
+        label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 14px; }
+        input, select { 
+            width: 100%; padding: 12px; margin-bottom: 20px; 
+            border: 1px solid #e2e8f0; border-radius: 8px; font-size: 15px;
+        }
+        button { 
+            width: 100%; padding: 14px; background-color: #2563eb; 
+            color: white; border: none; border-radius: 8px; 
+            font-size: 16px; font-weight: bold; cursor: pointer; transition: background 0.2s;
+        }
+        button:hover { background-color: #1d4ed8; }
+        table { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
+        th { color: #64748b; font-size: 13px; text-transform: uppercase; padding: 10px; text-align: left; }
+        td { padding: 15px; background: #fff; border-top: 1px solid #f1f5f9; border-bottom: 1px solid #f1f5f9; }
+        tr td:first-child { border-left: 1px solid #f1f5f9; border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
+        tr td:last-child { border-right: 1px solid #f1f5f9; border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
+
+        /* Cores do Protocolo — iguais ao original */
+        .bg-vermelho td { background-color: #fee2e2 !important; color: #991b1b; border-left: 8px solid #ef4444 !important; }
+        .bg-laranja td  { background-color: #ffedd5 !important; color: #9a3412; border-left: 8px solid #f97316 !important; }
+        .bg-amarelo td  { background-color: #fef9c3 !important; color: #854d0e; border-left: 8px solid #eab308 !important; }
+        .bg-verde td    { background-color: #dcfce7 !important; color: #166534; border-left: 8px solid #22c55e !important; }
+        .bg-azul td     { background-color: #dbeafe !important; color: #1e40af; border-left: 8px solid #3b82f6 !important; }
+
+        .btn-atender { width: auto; padding: 5px 15px; background: #475569; }
+        .btn-chamar  { background: #16a34a; margin-bottom: 0; }
+        .btn-chamar:hover { background: #15803d; }
+        .msg { text-align: center; font-size: 14px; color: #64748b; padding: 20px; }
+    </style>
 </head>
 <body>
-    <div>
-        <div>
-            <h1>Teste</h1>
-            <p>Teste</p>
-        </div>
+
+    <!-- Formulário -->
+    <div class="card">
+        <h1>🏥 Sistema de Triagem</h1>
+        <p class="subtitle">Projeto Integrador - Protocolo de Manchester & Min-Heap</p>
+        
+        <label>Nome do Paciente</label>
+        <input type="text" id="nome" placeholder="Ex: Arthur Felini">
+        
+        <label>Classificação de Risco</label>
+        <select id="cor">
+            <option value="" disabled selected>Selecione a urgência...</option>
+            <option value="vermelho">🔴 Vermelho (Emergência)</option>
+            <option value="laranja">🟠 Laranja (Muito Urgente)</option>
+            <option value="amarelo">🟡 Amarelo (Urgente)</option>
+            <option value="verde">🟢 Verde (Pouco Urgente)</option>
+            <option value="azul">🔵 Azul (Não Urgente)</option>
+        </select>
+        
+        <button onclick="cadastrar()">Cadastrar na Fila</button>
     </div>
+
+    <!-- Lista de Atendimento -->
+    <div class="card">
+        <h2>📋 Lista de Atendimento</h2>
+        <button class="btn-chamar" onclick="chamarProximo()" style="margin-bottom: 20px;">
+            ▶ Chamar Próximo
+        </button>
+        <table>
+            <thead>
+                <tr>
+                    <th>Paciente</th>
+                    <th>Risco</th>
+                    <th>Horário</th>
+                    <th>Ação</th>
+                </tr>
+            </thead>
+            <tbody id="tabela-fila">
+                <tr><td colspan="4" class="msg">Nenhum paciente na fila</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+<script>
+    // Mapa de cor para classe CSS
+    const CLASSE_COR = {
+        vermelho: 'bg-vermelho',
+        laranja:  'bg-laranja',
+        amarelo:  'bg-amarelo',
+        verde:    'bg-verde',
+        azul:     'bg-azul'
+    };
+
+    const LABEL_COR = {
+        vermelho: 'Emergência',
+        laranja:  'Muito Urgente',
+        amarelo:  'Urgente',
+        verde:    'Pouco Urgente',
+        azul:     'Não Urgente'
+    };
+
+    function formatarHora(iso) {
+        if (!iso) return '--:--';
+        return new Date(iso).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'});
+    }
+
+    async function cadastrar() {
+        const nome = document.getElementById('nome').value.trim();
+        const cor  = document.getElementById('cor').value;
+
+        if (!nome || !cor) {
+            alert('Preencha o nome e a classificação de risco!');
+            return;
+        }
+
+        const resp = await fetch('/pacientes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nome, cor })
+        });
+
+        const dados = await resp.json();
+        if (!resp.ok) { alert(dados.erro); return; }
+
+        alert(`✅ ${nome} cadastrado com sucesso!`);
+        document.getElementById('nome').value = '';
+        document.getElementById('cor').value  = '';
+        carregarFila();
+    }
+
+    async function chamarProximo() {
+        const resp  = await fetch('/fila/chamar', { method: 'POST' });
+        const dados = await resp.json();
+        if (dados.mensagem === 'Fila vazia') {
+            alert('A fila está vazia!');
+            return;
+        }
+        alert(`📢 Chamando: ${dados.paciente.nome} (${dados.paciente.cor})`);
+        carregarFila();
+    }
+
+    async function atender(id, nome) {
+        await fetch(`/fila/finalizar/${id}`, { method: 'POST' });
+        alert(`✔ Atendimento de ${nome} finalizado.`);
+        carregarFila();
+    }
+
+    async function carregarFila() {
+        const resp  = await fetch('/pacientes');
+        const dados = await resp.json();
+        const tbody = document.getElementById('tabela-fila');
+
+        if (dados.total_aguardando === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" class="msg">Nenhum paciente na fila</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = dados.pacientes.map(p => `
+            <tr class="${CLASSE_COR[p.cor] || ''}">
+                <td>${p.nome}</td>
+                <td>${LABEL_COR[p.cor] || p.cor}</td>
+                <td>${formatarHora(p.chegada)}</td>
+                <td>
+                    <button class="btn-atender" onclick="atender(${p.id}, '${p.nome}')">
+                        Atender
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    // Carrega a fila ao abrir a página
+    carregarFila();
+    // Atualiza a cada 15 segundos
+    setInterval(carregarFila, 15000);
+</script>
+
 </body>
 </html>
